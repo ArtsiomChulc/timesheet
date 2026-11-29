@@ -15,6 +15,7 @@ import type {
 } from "../types/timesheet";
 import { exportTimesheetToExcel } from "../utils/excelExport";
 import styles from "./styles/TimesheetPage.module.css";
+import { ItiliumCellInput } from "../components/itiliumCellInput/ItiliumCellInput.tsx";
 
 const SHIFT_CODES: { code: ShiftCode; label: string }[] = [
   { code: "В", label: "Выходной" },
@@ -32,31 +33,6 @@ const EN_TO_RU_CODE: Record<string, ShiftCode> = {
   R: "К",
   C: "От",
   CC: "От",
-};
-
-const handleItiliumInputChange = (
-  empId: string,
-  day: number,
-  rawValue: string,
-) => {
-  const trimmed = rawValue.trim();
-  if (trimmed === "") {
-    timesheetStore.updateItiliumCell(empId, day, "");
-    return;
-  }
-
-  const normalizedNum = Number(trimmed.replace(",", "."));
-  if (
-    !Number.isNaN(normalizedNum) &&
-    normalizedNum >= 0 &&
-    normalizedNum <= 24
-  ) {
-    timesheetStore.updateItiliumCell(
-      empId,
-      day,
-      normalizedNum,
-    );
-  }
 };
 
 export const TimesheetPage: FC = observer(() => {
@@ -649,36 +625,20 @@ export const TimesheetPage: FC = observer(() => {
                           </span>
                         </td>
 
-                        {daysInMonth.map((d) => {
-                          const itiliumVal =
-                            timesheetStore.itiliumRecords[
-                              emp.id
-                            ]?.[d.day] ?? "";
-
-                          return (
-                            <td
-                              key={d.day}
-                              className={`${styles.td} ${styles.cellTd} ${styles.itiliumCell} ${styles.groupBorderBottom}`}
-                            >
-                              <input
-                                type="text"
-                                inputMode="decimal"
-                                placeholder="·"
-                                className={
-                                  styles.itiliumInput
-                                }
-                                value={itiliumVal}
-                                onChange={(e) =>
-                                  handleItiliumInputChange(
-                                    emp.id,
-                                    d.day,
-                                    e.target.value,
-                                  )
-                                }
-                              />
-                            </td>
-                          );
-                        })}
+                        {daysInMonth.map((d) => (
+                          <td
+                            key={d.day}
+                            className={`${styles.td} ${styles.cellTd} ${styles.itiliumCell} ${styles.groupBorderBottom}`}
+                          >
+                            <ItiliumCellInput
+                              empId={emp.id}
+                              day={d.day}
+                              className={
+                                styles.itiliumInput
+                              }
+                            />
+                          </td>
+                        ))}
 
                         <td
                           className={`${styles.td} ${styles.totalCell} ${styles.itiliumTotalCell} ${styles.groupBorderBottom}`}
